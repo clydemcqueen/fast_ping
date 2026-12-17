@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="css/index.css" />
+    <title>Fast Ping</title>
+</head>
+<body>
+    <div class="top-bar">
+        <div class="title-group">
+            <h2>Fast Ping</h2>
+            <span id="version_badge" class="version-badge">v0.1.0</span>
+        </div>
+        <div class="controls-group">
+            <button id="btn_toggle" class="ctrl-btn" type="button" onclick="toggleDriver()">Stop</button>
+            <button id="btn_reset" class="ctrl-btn" type="button" onclick="sendControl('reset')">Reset Stats</button>
+        </div>
+    </div>
+
+    <div id="banner_extension_down" class="status-shown">
+        <div class="status-error">Extension backend is unreachable</div>
+    </div>
+    <div id="banner_ping_service_conflict" class="status-hidden">
+        <div class="status-error">BlueOS Ping Service has MAVLink distances enabled — disable MAVLink distances in BlueOS Ping Sonar Devices to avoid conflicting DISTANCE_SENSOR messages</div>
+    </div>
+    <div id="banner_stopped" class="status-hidden">
+        <div class="status-unknown">Driver is stopped</div>
+    </div>
+    <div id="banner_waiting" class="status-hidden">
+        <div class="status-warning" id="banner_waiting_msg">Waiting for Ping1D profile data...</div>
+    </div>
+    <div id="banner_mav_error" class="status-hidden">
+        <div class="status-warning" id="banner_mav_error_msg">mavlink2rest POST errors detected</div>
+    </div>
+    <div id="banner_healthy" class="status-hidden">
+        <div class="status-good" id="banner_healthy_msg">Streaming</div>
+    </div>
+
+    <div class="section-header">Live Status</div>
+    <div class="grid4-container">
+        <div class="card">
+            <p>Tracking Mode</p>
+            <h2 id="card_mode">--</h2>
+            <div class="subtext" id="card_mode_sub">Target: --</div>
+        </div>
+        <div class="card">
+            <p>Distance</p>
+            <h2 id="card_distance">--</h2>
+            <div class="subtext" id="card_distance_mm">-- mm</div>
+        </div>
+        <div class="card">
+            <p>Confidence</p>
+            <h2 id="card_confidence">--</h2>
+            <div class="subtext" id="card_ping_number">Ping #--</div>
+        </div>
+        <div class="card">
+            <p>Ping Rate</p>
+            <h2 id="card_ping_hz">--</h2>
+            <div class="subtext" id="card_pkt_hz">Packets: -- Hz</div>
+        </div>
+        <div class="card">
+            <p>MAVLink Rate</p>
+            <h2 id="card_mav_hz">--</h2>
+            <div class="subtext" id="card_mav_status">--</div>
+        </div>
+        <div class="card">
+            <p>Gain</p>
+            <h2 id="card_gain">--</h2>
+            <div class="subtext">0 (low) – 6 (high)</div>
+        </div>
+        <div class="card">
+            <p>Scan Window</p>
+            <h2 id="card_scan_window">--</h2>
+            <div class="subtext" id="card_scan_mm">-- mm</div>
+        </div>
+        <div class="card">
+            <p>TX Duration</p>
+            <h2 id="card_tx_duration">--</h2>
+            <div class="subtext">Pulse length</div>
+        </div>
+    </div>
+
+    <div class="section-header">Running Statistics (PingStats)</div>
+    <div class="grid3-container">
+        <div class="card">
+            <p>Elapsed Time</p>
+            <h2 id="card_elapsed">0.0 s</h2>
+            <div class="subtext" id="card_profile_count">Profile packets: 0</div>
+        </div>
+        <div class="card">
+            <p>Total Messages</p>
+            <h2 id="card_total_messages">0</h2>
+            <div class="subtext" id="card_total_rate">0.00 Hz avg</div>
+        </div>
+        <div class="card">
+            <p>Unique Acoustic Pings</p>
+            <h2 id="card_unique_pings">0</h2>
+            <div class="subtext" id="card_unique_rate">0.00 Hz avg</div>
+        </div>
+        <div class="card">
+            <p>Controller Transitions</p>
+            <h4 id="card_ctrl_transitions">AUTO→MANUAL: 0 | MANUAL→AUTO: 0</h4>
+            <div class="subtext" id="card_ctrl_updates">Range updates: 0 | Gain updates: 0</div>
+        </div>
+        <div class="card">
+            <p>MAVLink Forwarded</p>
+            <h4 id="card_mav_counts">Sent: 0 (0.00 Hz)</h4>
+            <div class="subtext" id="card_mav_drops">Dropped: 0 | Errors: 0</div>
+        </div>
+        <div class="card">
+            <p>mavlink2rest POST RTT</p>
+            <h4 id="card_mav_rtt">--</h4>
+            <div class="subtext">min / mean / max</div>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table class="stats-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Message Name</th>
+                    <th class="num">Count</th>
+                    <th class="num">Rate (Hz)</th>
+                </tr>
+            </thead>
+            <tbody id="stats_table_body">
+                <tr>
+                    <td colspan="4" class="empty-row">No messages received yet</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="section-header">Device &amp; Configuration</div>
+    <div class="grid3-container">
+        <div class="card">
+            <p>Ping Device</p>
+            <h4 id="card_device_info">Unknown</h4>
+            <div class="subtext" id="card_device_fw">Firmware: --</div>
+        </div>
+        <div class="card">
+            <p>Speed of Sound &amp; Supply</p>
+            <h4 id="card_sos">Unknown</h4>
+            <div class="subtext" id="card_voltage">5V rail: --</div>
+        </div>
+        <div class="card">
+            <p>Endpoints &amp; Settings</p>
+            <h4 id="card_bridge">--</h4>
+            <div class="subtext" id="card_mav_url">--</div>
+        </div>
+    </div>
+
+    <script src="js/index.js"></script>
+</body>
+</html>

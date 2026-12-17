@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fast_ping"
+version = "0.1.0"
+description = "High-rate Ping1D sonar driver prototype for BlueOS / ArduSub SURFTRAK"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "bluerobotics-ping",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "ruff",
+]
+
+[project.scripts]
+fast-ping = "fast_ping:main"
+fast-ping-extension = "extension.server:main"
+
+[tool.setuptools]
+py-modules = ["fast_ping"]
+packages = ["extension"]
+
+[tool.setuptools.package-data]
+extension = ["static/*", "static/css/*", "static/js/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+
+[tool.ruff.format]
+quote-style = "double"

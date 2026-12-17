@@ -1,0 +1,10 @@
+{
+    "name": "Fast Ping",
+    "description": "High-rate 20 Hz Ping1D sonar driver for ArduSub SURFTRAK",
+    "icon": "mdi-radar",
+    "company": "Discovery Bay",
+    "version": "v0.1.0",
+    "webpage": "https://github.com/clydemcqueen/fast_ping",
+    "api": "",
+    "newpage": false
+}
